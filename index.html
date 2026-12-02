@@ -196,6 +196,7 @@ JR御殿場線とする。
 <tr><td>降車地点から商業施設</td><td>10分</td></tr>
 <tr><td>直接徒歩</td><td>10分</td></tr>
 <tr><td>徒歩乗換</td><td>15分</td></tr>
+<tr><td>最低乗換時間</td><td>2分</td></tr>
 <tr><td>最大乗換回数</td><td>2回</td></tr>
 <tr><td>出発時間</td><td>9:00～16:45、15分間隔</td></tr>
 <tr><td>到着期限</td><td>18:00</td></tr>
@@ -216,6 +217,13 @@ JR御殿場線とする。
 <p>
 8施設の中から指標ごとに最も有利な値を採用する。
 指標によって対象施設が異なる場合がある。
+</p>
+
+<h3>路線網</h3>
+<p>
+バス路線網は「バスマップルート_御殿場周辺.gpkg」を使用する。
+路線形状はWebマップの参考表示であり、
+GTFSによる経路探索とは別に扱う。
 </p>
 
 <h3>注意事項</h3>
@@ -295,7 +303,8 @@ const rateColors=[
 
 function colorFor(p,k){
 
- if(p.access_status==="道路接続不可")return "#000000";
+ if(p.access_status==="道路接続不可")
+  return "#000000";
 
  if(p.access_status==="徒歩圏内の停留所・商業施設なし")
   return "#888888";
@@ -307,7 +316,8 @@ function colorFor(p,k){
 
  const v=Number(raw);
 
- if(!Number.isFinite(v))return "#bbbbbb";
+ if(!Number.isFinite(v))
+  return "#bbbbbb";
 
  if(k==="best_min_time"){
   if(v<=15)return timeColors[0];
@@ -329,19 +339,24 @@ function colorFor(p,k){
  if(v<=25)return rateColors[1];
  if(v<=50)return rateColors[2];
  if(v<=75)return rateColors[3];
+
  return rateColors[4];
 }
 
 function fmt(v){
  if(v===null||v===undefined||!Number.isFinite(Number(v)))
   return "到達不可";
+
  return Number(v).toFixed(1);
 }
 
 function escapeHtml(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
@@ -373,8 +388,12 @@ function updateLegend(){
 
  if(metric==="best_min_time"){
   labels=[
-   "15分以下","15分超～30分","30分超～45分",
-   "45分超～60分","60分超～90分","90分超"
+   "15分以下",
+   "15分超～30分",
+   "30分超～45分",
+   "45分超～60分",
+   "60分超～90分",
+   "90分超"
   ];
   palette=timeColors;
  }else if(metric==="best_transfer_min"){
@@ -382,8 +401,11 @@ function updateLegend(){
   palette=["#238b45","#a1d99b","#ffff99","#d7301f"];
  }else{
   labels=[
-   "0%","0%超～25%","25%超～50%",
-   "50%超～75%","75%超～100%"
+   "0%",
+   "0%超～25%",
+   "25%超～50%",
+   "50%超～75%",
+   "75%超～100%"
   ];
   palette=rateColors;
  }
@@ -391,7 +413,11 @@ function updateLegend(){
  let html="<b>評価指標</b><br>";
 
  labels.forEach((label,i)=>{
-  html+=`<span class="swatch" style="background:${palette[i]}"></span>${label}<br>`;
+  html+=`
+   <span class="swatch"
+   style="background:${palette[i]}"></span>
+   ${label}<br>
+  `;
  });
 
  html+=`
@@ -403,6 +429,15 @@ function updateLegend(){
  legend.div.innerHTML=html;
 }
 
+function toggleLayer(id,layer){
+ if(document.getElementById(id).checked){
+  if(!map.hasLayer(layer))
+   map.addLayer(layer);
+ }else{
+  map.removeLayer(layer);
+ }
+}
+
 function render(){
 
  if(!data)return;
@@ -411,6 +446,7 @@ function render(){
 
  meshLayer.eachLayer(layer=>{
   const p=layer.feature.properties||{};
+
   layer.setStyle({
    color:"#666666",
    weight:.5,
@@ -423,28 +459,26 @@ function render(){
  updateLegend();
 }
 
-function toggleLayer(id,layer){
- if(document.getElementById(id).checked){
-  if(!map.hasLayer(layer))map.addLayer(layer);
- }else{
-  map.removeLayer(layer);
- }
-}
+document.getElementById("metric")
+ .addEventListener("change",render);
 
-document.getElementById("metric").addEventListener("change",render);
+document.getElementById("base")
+ .addEventListener("change",e=>{
+  map.removeLayer(activeBase);
+  activeBase=bases[e.target.value];
+  activeBase.addTo(map);
+ });
 
-document.getElementById("base").addEventListener("change",e=>{
- map.removeLayer(activeBase);
- activeBase=bases[e.target.value];
- activeBase.addTo(map);
-});
+document.getElementById("meshOpacity")
+ .addEventListener("input",e=>{
+  const t=Number(e.target.value);
+  meshOpacity=1-t/100;
 
-document.getElementById("meshOpacity").addEventListener("input",e=>{
- const t=Number(e.target.value);
- meshOpacity=1-t/100;
- document.getElementById("opacityValue").textContent=t+"%";
- render();
-});
+  document.getElementById("opacityValue")
+   .textContent=t+"%";
+
+  render();
+ });
 
 [
  ["meshes",()=>render()],
@@ -453,7 +487,8 @@ document.getElementById("meshOpacity").addEventListener("input",e=>{
  ["railRoutes",()=>toggleLayer("railRoutes",railRouteLayer)],
  ["urbanArea",()=>toggleLayer("urbanArea",urbanLayer)]
 ].forEach(([id,fn])=>{
- document.getElementById(id).addEventListener("change",fn);
+ document.getElementById(id)
+  .addEventListener("change",fn);
 });
 
 function closeHelp(){
@@ -469,9 +504,14 @@ document.getElementById("openHelp").onclick=()=>{
 document.getElementById("closeHelp").onclick=closeHelp;
 document.getElementById("helpOverlay").onclick=closeHelp;
 
-fetch("./data.json")
+// 古いdata.jsonのキャッシュを回避
+fetch("./data.json?t="+Date.now(),{
+ cache:"no-store"
+})
 .then(r=>{
- if(!r.ok)throw new Error("data.json HTTP "+r.status);
+ if(!r.ok)
+  throw new Error("data.json HTTP "+r.status);
+
  return r.json();
 })
 .then(d=>{
@@ -535,8 +575,15 @@ fetch("./data.json")
   }),
   onEachFeature:(f,l)=>{
    const p=f.properties||{};
-   const name=String(p.commercial_name||p.commercial_id||"商業施設");
-   l.bindTooltip(name,{sticky:true,direction:"top"});
+   const name=String(
+    p.commercial_name||p.commercial_id||"商業施設"
+   );
+
+   l.bindTooltip(name,{
+    sticky:true,
+    direction:"top"
+   });
+
    l.bindPopup(escapeHtml(name));
   }
  });
@@ -552,21 +599,27 @@ fetch("./data.json")
   " ｜商業施設: "+d.commercial.features.length+
   " ｜富士急: "+d.metadata.fuji_trips+"便"+
   " ｜小田急: "+d.metadata.odakyu_trips+"便"+
-  " ｜JR: "+d.metadata.rail_trips+"便";
+  " ｜JR: "+d.metadata.rail_trips+"便"+
+  " ｜バス路線形状: "+d.metadata.bus_route_count+
+  "件";
 
  render();
 
  const bounds=meshLayer.getBounds();
- if(bounds.isValid())map.fitBounds(bounds.pad(.08));
+
+ if(bounds.isValid())
+  map.fitBounds(bounds.pad(.08));
 })
 .catch(e=>{
  document.getElementById("error").style.display="block";
  document.getElementById("error").textContent=
   "地図データ読み込みエラー: "+e.message;
+
  console.error(e);
 });
 
 updateLegend();
+
 </script>
 </body>
 </html>
