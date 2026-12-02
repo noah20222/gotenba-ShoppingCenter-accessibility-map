@@ -1,11 +1,12 @@
 
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>御殿場市 大規模商業施設アクセシビリティマップ</title>
+<title>御殿場市 大規模商業施設アクセシビリティマップ 125m版</title>
 
 <link rel="stylesheet"
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -17,6 +18,7 @@ html,body{
  font-family:"Meiryo",Arial,sans-serif;
  color:#183657;
 }
+
 header{
  background:#193555;
  color:white;
@@ -24,12 +26,14 @@ header{
  font-size:19px;
  font-weight:bold;
 }
+
 header small{
  display:block;
  font-size:12px;
  font-weight:normal;
  margin-top:5px;
 }
+
 .toolbar,.extra{
  display:flex;
  flex-wrap:wrap;
@@ -39,24 +43,30 @@ header small{
  background:#f3f6fa;
  font-size:13px;
 }
+
 .extra{background:#eaf0f6}
+
 select{
  padding:6px;
  min-width:170px;
 }
+
 button{
  padding:7px 12px;
  cursor:pointer;
 }
+
 #info{
  padding:8px 14px;
  background:#eaf0f6;
  font-size:12px;
 }
+
 #map{
  height:calc(100vh - 230px);
  min-height:400px;
 }
+
 .legend{
  background:white;
  padding:10px;
@@ -65,6 +75,7 @@ button{
  border-radius:4px;
  font-size:12px;
 }
+
 .swatch{
  display:inline-block;
  width:13px;
@@ -73,12 +84,14 @@ button{
  margin-right:6px;
  vertical-align:middle;
 }
+
 #error{
  display:none;
  background:#fff1f1;
  color:#a00000;
  padding:10px;
 }
+
 #helpOverlay{
  display:none;
  position:fixed;
@@ -86,6 +99,7 @@ button{
  background:rgba(0,0,0,.4);
  z-index:9999;
 }
+
 #helpPanel{
  display:none;
  position:fixed;
@@ -101,15 +115,21 @@ button{
  border-radius:8px;
  line-height:1.8;
 }
+
 #helpPanel table{
  border-collapse:collapse;
  width:100%;
 }
+
 #helpPanel th,#helpPanel td{
  border:1px solid #ccc;
  padding:6px;
 }
-#helpPanel th{background:#eaf0f6}
+
+#helpPanel th{
+ background:#eaf0f6;
+}
+
 @media(max-width:700px){
  #map{height:65vh}
  #helpPanel{left:3%;width:94%}
@@ -122,8 +142,9 @@ button{
 <header>
 御殿場市 大規模商業施設アクセシビリティマップ
 <small>
+125mメッシュ・人口1人以上｜
 富士急バス＋小田急ハイウェイバス＋JR御殿場線｜
-500mメッシュ・試験分析
+試験分析
 </small>
 </header>
 
@@ -146,11 +167,30 @@ button{
 </select>
 </label>
 
-<label><input id="meshes" type="checkbox" checked>500mメッシュ</label>
-<label><input id="commercial" type="checkbox" checked>商業施設</label>
-<label><input id="busRoutes" type="checkbox">バス路線網</label>
-<label><input id="railRoutes" type="checkbox">JR御殿場線</label>
-<label><input id="urbanArea" type="checkbox" checked>都市計画区域</label>
+<label>
+<input id="meshes" type="checkbox" checked>
+125mメッシュ
+</label>
+
+<label>
+<input id="commercial" type="checkbox" checked>
+商業施設
+</label>
+
+<label>
+<input id="busRoutes" type="checkbox">
+バス路線網
+</label>
+
+<label>
+<input id="railRoutes" type="checkbox">
+JR御殿場線
+</label>
+
+<label>
+<input id="urbanArea" type="checkbox" checked>
+都市計画区域
+</label>
 
 </div>
 
@@ -158,12 +198,18 @@ button{
 
 <label>
 <b>メッシュ透過度</b>
-<input type="range" id="meshOpacity"
-min="0" max="100" value="30" step="5">
+<input type="range"
+id="meshOpacity"
+min="0"
+max="100"
+value="30"
+step="5">
 <span id="opacityValue">30%</span>
 </label>
 
-<button id="openHelp">分析条件・指標定義</button>
+<button id="openHelp">
+分析条件・指標定義
+</button>
 
 </div>
 
@@ -175,19 +221,31 @@ min="0" max="100" value="30" step="5">
 
 <div id="helpPanel">
 
-<button id="closeHelp" style="float:right">閉じる</button>
+<button id="closeHelp" style="float:right">
+閉じる
+</button>
 
 <h2>分析条件・指標定義</h2>
 
-<h3>分析概要</h3>
+<h3>1. 分析概要</h3>
+
 <p>
-御殿場市の500mメッシュ重心から、
+御殿場市の人口1人以上の125mメッシュ重心から、
 大規模商業施設8件へのアクセシビリティを評価する。
 交通手段は徒歩、富士急バス、小田急ハイウェイバス、
 JR御殿場線とする。
 </p>
 
-<h3>分析条件</h3>
+<h3>2. 分析対象</h3>
+
+<p>
+125mメッシュの人口属性POP_Tが1人以上の地点を対象とする。
+人口0人及び人口NULLのメッシュは分析対象から除外する。
+人口NULLは人口0人と同義ではない。
+</p>
+
+<h3>3. 分析条件</h3>
+
 <table>
 <tr><th>項目</th><th>設定</th></tr>
 <tr><td>評価日</td><td>2026年10月14日</td></tr>
@@ -205,34 +263,53 @@ JR御殿場線とする。
 <tr><td>最大片道所要時間</td><td>180分</td></tr>
 </table>
 
-<h3>評価指標</h3>
+<h3>4. 評価指標</h3>
+
 <ul>
-<li><b>最短所要時間：</b>到達できた経路の最短所要時間。</li>
-<li><b>最小乗換回数：</b>到達できた経路の最小乗換回数。</li>
-<li><b>到達可能率：</b>32出発時刻のうち到達できた割合。</li>
-<li><b>往復買物可能率：</b>90分滞在し20時までに帰宅できた割合。</li>
+<li>
+<b>最短所要時間：</b>
+32出発時刻のうち到達できた経路の最短所要時間。
+</li>
+<li>
+<b>最小乗換回数：</b>
+到達できた経路の最小乗換回数。
+</li>
+<li>
+<b>到達可能率：</b>
+32出発時刻のうち到達できた割合。
+</li>
+<li>
+<b>往復買物可能率：</b>
+90分滞在し20時までに帰宅できた割合。
+</li>
 </ul>
 
-<h3>メッシュ単位の評価</h3>
+<h3>5. メッシュ単位の評価</h3>
+
 <p>
 8施設の中から指標ごとに最も有利な値を採用する。
 指標によって対象施設が異なる場合がある。
 </p>
 
-<h3>路線網</h3>
+<h3>6. バス路線網</h3>
+
 <p>
-バス路線網は「バスマップルート_御殿場周辺.gpkg」を使用する。
-路線形状はWebマップの参考表示であり、
+バス路線網は
+バスマップルート_御殿場周辺.gpkg
+を使用する。
+路線形状は参考表示であり、
 GTFSによる経路探索とは別に扱う。
 </p>
 
-<h3>注意事項</h3>
+<h3>7. 注意事項</h3>
+
 <ul>
-<li>JR御殿場線は推定時刻を含む。</li>
+<li>JR御殿場線には推定時刻を含む。</li>
 <li>道路接続は最近傍道路ノード方式。</li>
 <li>商業施設の営業時間は考慮しない。</li>
-<li>往復判定には経路探索上の簡略化がある。</li>
+<li>往復判定は最速往路を基準とする暫定評価。</li>
 <li>到達可能率は確率予測ではない。</li>
+<li>人口NULLのメッシュは除外している。</li>
 <li>一般化所要時間は使用しない。</li>
 <li>本結果は試験分析である。</li>
 </ul>
@@ -363,6 +440,7 @@ function escapeHtml(v){
 function popup(p){
  return `
  <b>メッシュ ${escapeHtml(p.mesh_id)}</b><br>
+ 人口: ${escapeHtml(p.POP_T)}人<br>
  最短所要時間: ${fmt(p.best_min_time)}分<br>
  最小乗換回数: ${fmt(p.best_transfer_min)}回<br>
  到達可能率: ${fmt(p.best_reachable_rate)}%<br>
@@ -449,7 +527,7 @@ function render(){
 
   layer.setStyle({
    color:"#666666",
-   weight:.5,
+   weight:.4,
    fillColor:colorFor(p,metric),
    fillOpacity:meshOpacity
   });
@@ -504,7 +582,7 @@ document.getElementById("openHelp").onclick=()=>{
 document.getElementById("closeHelp").onclick=closeHelp;
 document.getElementById("helpOverlay").onclick=closeHelp;
 
-// 古いdata.jsonのキャッシュを回避
+// キャッシュ回避
 fetch("./data.json?t="+Date.now(),{
  cache:"no-store"
 })
@@ -595,13 +673,13 @@ fetch("./data.json?t="+Date.now(),{
 
  document.getElementById("info").textContent=
   "評価日: "+d.metadata.date+
-  " ｜メッシュ: "+d.meshes.features.length+
+  " ｜125mメッシュ: "+d.meshes.features.length+
+  " ｜人口: "+d.metadata.population.toLocaleString()+"人"+
   " ｜商業施設: "+d.commercial.features.length+
   " ｜富士急: "+d.metadata.fuji_trips+"便"+
   " ｜小田急: "+d.metadata.odakyu_trips+"便"+
   " ｜JR: "+d.metadata.rail_trips+"便"+
-  " ｜バス路線形状: "+d.metadata.bus_route_count+
-  "件";
+  " ｜バス路線形状: "+d.metadata.bus_route_count+"件";
 
  render();
 
