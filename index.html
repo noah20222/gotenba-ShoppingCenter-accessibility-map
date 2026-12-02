@@ -294,9 +294,12 @@ JR御殿場線とする。
 <h3>6. バス路線網</h3>
 
 <p>
-バス路線網は
-バスマップルート_御殿場周辺.gpkg
-を使用する。
+Webマップのバス路線網は
+gotenba_bus_final.gpkg
+のみを使用する。
+</p>
+
+<p>
 路線形状は参考表示であり、
 GTFSによる経路探索とは別に扱う。
 </p>
@@ -582,7 +585,7 @@ document.getElementById("openHelp").onclick=()=>{
 document.getElementById("closeHelp").onclick=closeHelp;
 document.getElementById("helpOverlay").onclick=closeHelp;
 
-// キャッシュ回避
+// data.jsonのキャッシュ回避
 fetch("./data.json?t="+Date.now(),{
  cache:"no-store"
 })
@@ -603,6 +606,7 @@ fetch("./data.json?t="+Date.now(),{
   }
  });
 
+ // ★ gotenba_bus_final.gpkg由来の路線網のみ表示
  busRouteLayer=L.geoJSON(d.bus_routes,{
   pane:"busPane",
   style:{
@@ -611,7 +615,12 @@ fetch("./data.json?t="+Date.now(),{
    opacity:.9
   },
   onEachFeature:(f,l)=>{
-   l.bindTooltip("バス路線網",{sticky:true});
+   const p=f.properties||{};
+   const name=String(p.route_name||"バス路線網");
+
+   l.bindTooltip(name,{
+    sticky:true
+   });
   }
  });
 
