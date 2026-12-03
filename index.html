@@ -101,7 +101,7 @@ button{
  vertical-align:middle;
 }
 
-/* 道路接続不可の斜線凡例 */
+/* 道路接続不可 */
 
 .legend-pattern{
  display:inline-block;
@@ -191,7 +191,6 @@ button{
 <body>
 
 <header>
-
 御殿場市 大規模商業施設アクセシビリティマップ
 
 <small>
@@ -199,7 +198,6 @@ button{
 富士急バス＋小田急ハイウェイバス＋JR御殿場線｜
 試験分析
 </small>
-
 </header>
 
 <div class="toolbar">
@@ -336,7 +334,6 @@ JR御殿場線
 <h3>4. 評価指標</h3>
 
 <ul>
-
 <li>
 <b>最短所要時間：</b>
 到達できた経路の最短所要時間。
@@ -356,15 +353,24 @@ JR御殿場線
 <b>往復買物可能率：</b>
 90分滞在し20時までに帰宅できた割合。
 </li>
-
 </ul>
 
-<h3>5. 到達不可の表示</h3>
+<h3>5. 到達不可の判定</h3>
 
 <p>
-「到達不可」と
-「徒歩圏内に停留所・商業施設なし」は、
-同じ濃いグレーで表示する。
+片道到達可能率が0%の場合は、
+4種類の評価指標すべてを「到達不可」と表示する。
+</p>
+
+<p>
+片道到達可能率が1%以上で、
+往復買物可能率が0%の場合は、
+往復買物可能率を0%として表示する。
+</p>
+
+<p>
+徒歩圏内に停留所・商業施設がない場合も、
+「到達不可」に統合する。
 </p>
 
 <p>
@@ -372,8 +378,8 @@ JR御殿場線
 </p>
 
 <p>
-これはWebマップ上の表示統合であり、
-元の診断情報は変更しない。
+元の分析結果は変更せず、
+Webマップ上の表示だけを修正している。
 </p>
 
 <h3>6. メッシュ単位の評価</h3>
@@ -408,7 +414,7 @@ GTFSによる経路探索とは別に扱う。
 <h3>9. 注意事項</h3>
 
 <ul>
-<li>JR御殿場線は推定時刻を含む。</li>
+<li>JR御殿場線には推定時刻を含む。</li>
 <li>道路接続は最近傍道路ノード方式。</li>
 <li>商業施設の営業時間は考慮しない。</li>
 <li>往復判定は最速往路を基準とする暫定評価。</li>
@@ -568,9 +574,7 @@ function ensureHatchPattern(){
  );
 
  background.setAttribute("width","8");
-
  background.setAttribute("height","8");
-
  background.setAttribute("fill","#ffffff");
 
  const stripe=document.createElementNS(
@@ -579,13 +583,10 @@ function ensureHatchPattern(){
  );
 
  stripe.setAttribute("width","3");
-
  stripe.setAttribute("height","8");
-
  stripe.setAttribute("fill","#222222");
 
  pattern.appendChild(background);
-
  pattern.appendChild(stripe);
 
  defs.appendChild(pattern);
@@ -645,7 +646,7 @@ const transferColors=[
 const UNREACHABLE_COLOR="#242424";
 
 // ==========================================================
-// 8. 判定関数
+// 8. 到達不可判定
 // ==========================================================
 
 function isRoadDisconnected(p){
@@ -656,12 +657,39 @@ function isRoadDisconnected(p){
 
 }
 
-function isUnreachable(p,k){
+// 片道到達可能率を基準に統一
+function isOneWayUnreachable(p){
 
  if(
   p.access_status===
   "徒歩圏内の停留所・商業施設なし"
  ){
+  return true;
+ }
+
+ const raw=p.best_reachable_rate;
+
+ if(
+  raw===null ||
+  raw===undefined ||
+  raw===""
+ ){
+  return true;
+ }
+
+ const rate=Number(raw);
+
+ if(!Number.isFinite(rate)){
+  return true;
+ }
+
+ return rate<=0;
+}
+
+// 指標ごとの到達不可
+function isUnreachable(p,k){
+
+ if(isOneWayUnreachable(p)){
   return true;
  }
 
@@ -675,21 +703,7 @@ function isUnreachable(p,k){
   return true;
  }
 
- const v=Number(raw);
-
- if(!Number.isFinite(v)){
-  return true;
- }
-
- // 到達可能率0%のみ到達不可扱い
- if(
-  k==="best_reachable_rate" &&
-  v===0
- ){
-  return true;
- }
-
- return false;
+ return !Number.isFinite(Number(raw));
 }
 
 // ==========================================================
@@ -745,6 +759,7 @@ function fmt(v){
  if(
   v===null ||
   v===undefined ||
+  v==="" ||
   !Number.isFinite(Number(v))
  ){
   return "到達不可";
@@ -773,14 +788,40 @@ function escapeHtml(v){
 
 function popup(p){
 
+ const disconnected=isRoadDisconnected(p);
+
+ const unreachable=isOneWayUnreachable(p);
+
+ const value=(key,unit)=>{
+
+  if(disconnected){
+   return "道路接続不可";
+  }
+
+  if(unreachable){
+   return "到達不可";
+  }
+
+  if(isUnreachable(p,key)){
+   return "到達不可";
+  }
+
+  return fmt(p[key])+unit;
+ };
+
  return `
  <b>メッシュ ${escapeHtml(p.mesh_id)}</b><br>
  人口: ${escapeHtml(p.POP_T)}人<br>
- 最短所要時間: ${fmt(p.best_min_time)}分<br>
- 最小乗換回数: ${fmt(p.best_transfer_min)}回<br>
- 到達可能率: ${fmt(p.best_reachable_rate)}%<br>
- 往復買物可能率: ${fmt(p.best_roundtrip_rate)}%<br>
- 接続状況: ${escapeHtml(p.access_status)}
+ 最短所要時間:
+ ${value("best_min_time","分")}<br>
+ 最小乗換回数:
+ ${value("best_transfer_min","回")}<br>
+ 到達可能率:
+ ${value("best_reachable_rate","%")}<br>
+ 往復買物可能率:
+ ${value("best_roundtrip_rate","%")}<br>
+ 接続状況:
+ ${escapeHtml(p.access_status)}
  `;
 
 }
@@ -837,6 +878,17 @@ function updateLegend(){
   ];
 
   palette=transferColors;
+
+ }else if(metric==="best_reachable_rate"){
+
+  labels=[
+   "0%超～25%",
+   "25%超～50%",
+   "50%超～75%",
+   "75%超～100%"
+  ];
+
+  palette=rateColors.slice(1);
 
  }else{
 
@@ -899,7 +951,7 @@ function toggleLayer(id,layer){
 }
 
 // ==========================================================
-// 14. 斜線の適用
+// 14. 斜線適用
 // ==========================================================
 
 function applyHatchPattern(){
@@ -1274,6 +1326,15 @@ fetch("./data.json?t="+Date.now(),{
 });
 
 updateLegend();
+
+// ズーム後に斜線パターンを再適用
+map.on("zoomend",()=>{
+
+ requestAnimationFrame(()=>{
+  applyHatchPattern();
+ });
+
+});
 
 </script>
 
