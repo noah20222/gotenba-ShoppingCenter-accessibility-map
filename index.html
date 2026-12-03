@@ -1,19 +1,16 @@
 
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>御殿場市 商業施設アクセシビリティ 125m</title>
+<title>御殿場市 公共・教育施設アクセシビリティ 125m</title>
 
 <link rel="stylesheet"
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-
 html,body{
  margin:0;
  height:100%;
@@ -46,9 +43,7 @@ header small{
  font-size:13px;
 }
 
-.extra{
- background:#eaf0f6;
-}
+.extra{background:#eaf0f6}
 
 select{
  padding:6px;
@@ -147,31 +142,28 @@ button{
  width:100%;
 }
 
-#helpPanel th,
-#helpPanel td{
+#helpPanel th,#helpPanel td{
  border:1px solid #ccc;
  padding:6px;
 }
 
-#helpPanel th{
- background:#eaf0f6;
-}
+#helpPanel th{background:#eaf0f6}
 
 @media(max-width:700px){
  #map{height:65vh}
  #helpPanel{left:3%;width:94%}
  .legend{max-height:30vh;font-size:11px}
 }
-
 </style>
 </head>
 
 <body>
 
 <header>
-御殿場市 大規模商業施設アクセシビリティマップ
+御殿場市 公共・教育施設アクセシビリティマップ
 <small>
 125mメッシュ・人口1人以上｜
+高校・図書館・プール・体育館｜
 富士急バス＋小田急ハイウェイバス＋JR御殿場線｜
 試験分析
 </small>
@@ -184,7 +176,7 @@ button{
 <option value="best_min_time">最短所要時間</option>
 <option value="best_transfer_min">最小乗換回数</option>
 <option value="best_reachable_rate">到達可能率</option>
-<option value="best_roundtrip_rate">往復買物可能率</option>
+<option value="best_roundtrip_rate">往復施設利用可能率</option>
 </select>
 </label>
 
@@ -203,8 +195,8 @@ button{
 </label>
 
 <label>
-<input id="commercial" type="checkbox" checked>
-商業施設
+<input id="facilities" type="checkbox" checked>
+対象施設
 </label>
 
 <label>
@@ -225,20 +217,16 @@ JR御殿場線
 </div>
 
 <div class="extra">
-
 <label>
 <b>メッシュ透過度</b>
-<input type="range"
-id="meshOpacity"
-min="0" max="100"
-value="30" step="5">
+<input type="range" id="meshOpacity"
+min="0" max="100" value="30" step="5">
 <span id="opacityValue">30%</span>
 </label>
 
 <button id="openHelp">
 分析条件・指標定義
 </button>
-
 </div>
 
 <div id="info">データ読み込み中...</div>
@@ -256,10 +244,10 @@ value="30" step="5">
 <h2>分析条件・指標定義</h2>
 
 <h3>分析概要</h3>
-
 <p>
 人口1人以上の125mメッシュを対象に、
-大規模商業施設へのアクセシビリティを評価する。
+高校・図書館・プール・体育館への
+アクセシビリティを評価する。
 </p>
 
 <h3>分析条件</h3>
@@ -277,7 +265,7 @@ value="30" step="5">
 <tr><td>出発時間</td><td>9:00～16:45</td></tr>
 <tr><td>出発間隔</td><td>15分</td></tr>
 <tr><td>到着期限</td><td>18:00</td></tr>
-<tr><td>買物時間</td><td>90分</td></tr>
+<tr><td>施設滞在時間</td><td>90分</td></tr>
 <tr><td>帰宅期限</td><td>20:00</td></tr>
 <tr><td>最大片道所要時間</td><td>180分</td></tr>
 </table>
@@ -288,7 +276,7 @@ value="30" step="5">
 <li>最短所要時間：32時刻中の最短所要時間</li>
 <li>最小乗換回数：到達できた経路の最小乗換回数</li>
 <li>到達可能率：32時刻中の片道到達可能割合</li>
-<li>往復買物可能率：90分滞在後、20時までに帰宅できる割合</li>
+<li>往復施設利用可能率：90分滞在後、20時までに帰宅できる割合</li>
 </ul>
 
 <h3>到達不可の表示</h3>
@@ -300,11 +288,18 @@ value="30" step="5">
 
 <p>
 片道到達可能で往復不可の場合は、
-往復買物可能率0%とする。
+往復施設利用可能率0%とする。
 </p>
 
 <p>
-道路接続不可は斜線表示とする。
+道路接続不可は白地に黒い斜線で表示する。
+</p>
+
+<h3>メッシュ単位の評価</h3>
+
+<p>
+対象施設の中から指標ごとに最も有利な値を採用する。
+指標によって対象施設が異なる場合がある。
 </p>
 
 <h3>注意事項</h3>
@@ -313,8 +308,10 @@ value="30" step="5">
 <li>JR御殿場線は推定GTFSを含む。</li>
 <li>道路接続は最近傍道路ノード方式。</li>
 <li>道路線分途中への仮想ノード追加は行っていない。</li>
-<li>商業施設営業時間は考慮しない。</li>
-<li>往復判定は最速往路を基準とする。</li>
+<li>高速道路等の徒歩通行不可リンクを自動除外していない。</li>
+<li>施設の開館時間・利用資格は考慮しない。</li>
+<li>施設がポリゴンの場合は代表点を使用する。</li>
+<li>往復判定は最速往路を基準とする暫定評価。</li>
 <li>バス路線網はgotenba_bus_final.gpkgを参考表示する。</li>
 <li>人口NULLのメッシュは除外する。</li>
 <li>一般化所要時間は使用しない。</li>
@@ -341,7 +338,7 @@ const map=L.map("map",{
  ["busPane",430],
  ["railPane",440],
  ["urbanPane",445],
- ["commercialPane",450]
+ ["facilityPane",450]
 ].forEach(([name,z])=>{
  map.createPane(name);
  map.getPane(name).style.zIndex=z;
@@ -385,14 +382,13 @@ const bases={
    attribution:"国土地理院"
   }
  )
-
 };
 
 let activeBase=bases.osm;
 activeBase.addTo(map);
 
 // ==========================================================
-// SVGレンダラー
+// SVGレンダラー・斜線パターン
 // ==========================================================
 
 const meshRenderer=L.svg({
@@ -400,8 +396,7 @@ const meshRenderer=L.svg({
 });
 
 const SVG_NS="http://www.w3.org/2000/svg";
-
-const PATTERN_ID="roadDisconnectedPattern125";
+const PATTERN_ID="roadDisconnectedPattern125Public";
 
 function ensureHatchPattern(){
 
@@ -456,7 +451,7 @@ let meshLayer=L.geoJSON(null,{
  renderer:meshRenderer
 });
 
-let commercialLayer=L.geoJSON(null);
+let facilityLayer=L.geoJSON(null);
 let busRouteLayer=L.geoJSON(null);
 let railRouteLayer=L.geoJSON(null);
 let urbanLayer=L.geoJSON(null);
@@ -495,7 +490,7 @@ const transferColors=[
 const UNREACHABLE_COLOR="#242424";
 
 // ==========================================================
-// 判定
+// 到達不可判定
 // ==========================================================
 
 function isRoadDisconnected(p){
@@ -506,7 +501,7 @@ function isOneWayUnreachable(p){
 
  if(
   p.access_status===
-  "徒歩圏内の停留所・商業施設なし"
+  "徒歩圏内の停留所・施設なし"
  ){
   return true;
  }
@@ -637,7 +632,7 @@ function popup(p){
  最短所要時間: ${value("best_min_time","分")}<br>
  最小乗換回数: ${value("best_transfer_min","回")}<br>
  到達可能率: ${value("best_reachable_rate","%")}<br>
- 往復買物可能率: ${value("best_roundtrip_rate","%")}<br>
+ 往復施設利用可能率: ${value("best_roundtrip_rate","%")}<br>
  道路連結成分: ${escapeHtml(p.component_id)}<br>
  道路接続距離: ${fmt(p.snap_m)}m<br>
  接続状況: ${escapeHtml(p.access_status)}
@@ -744,9 +739,7 @@ function toggleLayer(id,layer){
   }
 
  }else{
-
   map.removeLayer(layer);
-
  }
 }
 
@@ -767,7 +760,6 @@ function applyHatchPattern(){
  meshLayer.eachLayer(layer=>{
 
   const p=layer.feature.properties||{};
-
   const path=layer.getElement();
 
   if(!path)return;
@@ -853,7 +845,7 @@ document.getElementById("meshOpacity")
 
 [
  ["meshes",()=>render()],
- ["commercial",()=>toggleLayer("commercial",commercialLayer)],
+ ["facilities",()=>toggleLayer("facilities",facilityLayer)],
  ["busRoutes",()=>toggleLayer("busRoutes",busRouteLayer)],
  ["railRoutes",()=>toggleLayer("railRoutes",railRouteLayer)],
  ["urbanArea",()=>toggleLayer("urbanArea",urbanLayer)]
@@ -887,7 +879,6 @@ document.getElementById("openHelp").onclick=()=>{
 };
 
 document.getElementById("closeHelp").onclick=closeHelp;
-
 document.getElementById("helpOverlay").onclick=closeHelp;
 
 // ==========================================================
@@ -994,15 +985,15 @@ fetch("./data.json?t="+Date.now(),{
 
  });
 
- // 商業施設
- commercialLayer=L.geoJSON(d.commercial,{
+ // 対象施設
+ facilityLayer=L.geoJSON(d.facilities,{
 
-  pane:"commercialPane",
+  pane:"facilityPane",
 
   pointToLayer:(f,latlng)=>
    L.circleMarker(latlng,{
 
-    pane:"commercialPane",
+    pane:"facilityPane",
     radius:7,
     color:"#003366",
     fillColor:"#00bcd4",
@@ -1016,9 +1007,13 @@ fetch("./data.json?t="+Date.now(),{
    const p=f.properties||{};
 
    const name=String(
-    p.commercial_name||
-    p.commercial_id||
-    "商業施設"
+    p.facility_name||
+    p.facility_id||
+    "施設"
+   );
+
+   const type=String(
+    p.facility_type||""
    );
 
    l.bindTooltip(name,{
@@ -1026,13 +1021,16 @@ fetch("./data.json?t="+Date.now(),{
     direction:"top"
    });
 
-   l.bindPopup(escapeHtml(name));
+   l.bindPopup(
+    "<b>"+escapeHtml(name)+"</b><br>"+
+    "施設種別: "+escapeHtml(type)
+   );
 
   }
 
  });
 
- toggleLayer("commercial",commercialLayer);
+ toggleLayer("facilities",facilityLayer);
  toggleLayer("urbanArea",urbanLayer);
  toggleLayer("busRoutes",busRouteLayer);
  toggleLayer("railRoutes",railRouteLayer);
@@ -1041,7 +1039,7 @@ fetch("./data.json?t="+Date.now(),{
   "評価日: "+d.metadata.date+
   " ｜125mメッシュ: "+d.meshes.features.length+
   " ｜人口: "+Number(d.metadata.population).toLocaleString()+"人"+
-  " ｜商業施設: "+d.commercial.features.length+
+  " ｜対象施設: "+d.facilities.features.length+
   " ｜富士急: "+d.metadata.fuji_trips+"便"+
   " ｜小田急: "+d.metadata.odakyu_trips+"便"+
   " ｜JR: "+d.metadata.rail_trips+"便";
