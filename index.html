@@ -8,7 +8,7 @@
 content="width=device-width,initial-scale=1">
 
 <title>
-御殿場市 大規模商業施設アクセシビリティマップ
+御殿場市 大規模商業施設アクセシビリティマップ 125m版
 </title>
 
 <link rel="stylesheet"
@@ -195,7 +195,7 @@ button{
 御殿場市 大規模商業施設アクセシビリティマップ
 
 <small>
-500mメッシュ｜
+125mメッシュ・人口1人以上｜
 富士急バス＋小田急ハイウェイバス＋JR御殿場線｜
 試験分析
 </small>
@@ -228,7 +228,7 @@ button{
 
 <label>
 <input id="meshes" type="checkbox" checked>
-500mメッシュ
+125mメッシュ
 </label>
 
 <label>
@@ -297,7 +297,7 @@ JR御殿場線
 <h3>1. 分析概要</h3>
 
 <p>
-御殿場市の500mメッシュ重心から、
+御殿場市の人口1人以上の125mメッシュ重心から、
 大規模商業施設8件へのアクセシビリティを評価する。
 </p>
 
@@ -306,7 +306,15 @@ JR御殿場線
 小田急ハイウェイバス、JR御殿場線とする。
 </p>
 
-<h3>2. 分析条件</h3>
+<h3>2. 分析対象</h3>
+
+<p>
+125mメッシュの人口属性POP_Tが1人以上の地点を対象とする。
+人口0人及び人口NULLのメッシュは分析対象から除外する。
+人口NULLは人口0人と同義ではない。
+</p>
+
+<h3>3. 分析条件</h3>
 
 <table>
 <tr><th>項目</th><th>設定</th></tr>
@@ -325,7 +333,7 @@ JR御殿場線
 <tr><td>最大片道所要時間</td><td>180分</td></tr>
 </table>
 
-<h3>3. 評価指標</h3>
+<h3>4. 評価指標</h3>
 
 <ul>
 
@@ -351,7 +359,7 @@ JR御殿場線
 
 </ul>
 
-<h3>4. 到達不可の表示</h3>
+<h3>5. 到達不可の表示</h3>
 
 <p>
 「到達不可」と
@@ -368,14 +376,14 @@ JR御殿場線
 元の診断情報は変更しない。
 </p>
 
-<h3>5. メッシュ単位の評価</h3>
+<h3>6. メッシュ単位の評価</h3>
 
 <p>
 8施設の中から指標ごとに最も有利な値を採用する。
 指標によって対象施設が異なる場合がある。
 </p>
 
-<h3>6. バス路線網</h3>
+<h3>7. バス路線網</h3>
 
 <p>
 Web表示用バス路線網には
@@ -388,7 +396,7 @@ gotenba_bus_final.gpkg
 GTFSによる経路探索とは別に扱う。
 </p>
 
-<h3>7. 背景地図</h3>
+<h3>8. 背景地図</h3>
 
 <ul>
 <li>OpenStreetMap</li>
@@ -397,7 +405,7 @@ GTFSによる経路探索とは別に扱う。
 <li>国土地理院 標準地図</li>
 </ul>
 
-<h3>8. 注意事項</h3>
+<h3>9. 注意事項</h3>
 
 <ul>
 <li>JR御殿場線は推定時刻を含む。</li>
@@ -405,6 +413,7 @@ GTFSによる経路探索とは別に扱う。
 <li>商業施設の営業時間は考慮しない。</li>
 <li>往復判定は最速往路を基準とする暫定評価。</li>
 <li>到達可能率は確率予測ではない。</li>
+<li>人口NULLのメッシュは除外している。</li>
 <li>一般化所要時間は使用しない。</li>
 <li>本結果は試験分析である。</li>
 </ul>
@@ -421,12 +430,9 @@ GTFSによる経路探索とは別に扱う。
 // 1. 地図初期化
 // ==========================================================
 
-const map = L.map("map", {
+const map=L.map("map",{
  preferCanvas:false
-}).setView(
- [35.3,138.93],
- 12
-);
+}).setView([35.3,138.93],12);
 
 // ==========================================================
 // 2. レイヤー表示順序
@@ -438,7 +444,7 @@ const map = L.map("map", {
  ["railPane",440],
  ["urbanPane",445],
  ["commercialPane",450]
-].forEach(([name,z]) => {
+].forEach(([name,z])=>{
 
  map.createPane(name);
 
@@ -450,7 +456,7 @@ const map = L.map("map", {
 // 3. 背景地図
 // ==========================================================
 
-const bases = {
+const bases={
 
  osm:L.tileLayer(
   "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -505,7 +511,7 @@ const meshRenderer=L.svg({
 
 const SVG_NS="http://www.w3.org/2000/svg";
 
-const PATTERN_ID="roadDisconnectedPattern";
+const PATTERN_ID="roadDisconnectedPattern125";
 
 function ensureHatchPattern(){
 
@@ -515,11 +521,7 @@ function ensureHatchPattern(){
   return false;
  }
 
- if(
-  svg.querySelector(
-   "#" + PATTERN_ID
-  )
- ){
+ if(svg.querySelector("#"+PATTERN_ID)){
   return true;
  }
 
@@ -544,25 +546,16 @@ function ensureHatchPattern(){
   "pattern"
  );
 
- pattern.setAttribute(
-  "id",
-  PATTERN_ID
- );
+ pattern.setAttribute("id",PATTERN_ID);
 
  pattern.setAttribute(
   "patternUnits",
   "userSpaceOnUse"
  );
 
- pattern.setAttribute(
-  "width",
-  "8"
- );
+ pattern.setAttribute("width","8");
 
- pattern.setAttribute(
-  "height",
-  "8"
- );
+ pattern.setAttribute("height","8");
 
  pattern.setAttribute(
   "patternTransform",
@@ -575,7 +568,9 @@ function ensureHatchPattern(){
  );
 
  background.setAttribute("width","8");
+
  background.setAttribute("height","8");
+
  background.setAttribute("fill","#ffffff");
 
  const stripe=document.createElementNS(
@@ -584,10 +579,13 @@ function ensureHatchPattern(){
  );
 
  stripe.setAttribute("width","3");
+
  stripe.setAttribute("height","8");
+
  stripe.setAttribute("fill","#222222");
 
  pattern.appendChild(background);
+
  pattern.appendChild(stripe);
 
  defs.appendChild(pattern);
@@ -620,7 +618,6 @@ let meshOpacity=0.70;
 // 7. 色設定
 // ==========================================================
 
-// 最短所要時間
 const timeColors=[
  "#006d2c",
  "#74c476",
@@ -630,7 +627,6 @@ const timeColors=[
  "#762a83"
 ];
 
-// 到達可能率・往復買物可能率
 const rateColors=[
  "#d7301f",
  "#fdae61",
@@ -639,7 +635,6 @@ const rateColors=[
  "#238b45"
 ];
 
-// 最小乗換回数
 const transferColors=[
  "#238b45",
  "#a1d99b",
@@ -686,7 +681,7 @@ function isUnreachable(p,k){
   return true;
  }
 
- // 到達可能率0%は到達不可
+ // 到達可能率0%のみ到達不可扱い
  if(
   k==="best_reachable_rate" &&
   v===0
@@ -780,6 +775,7 @@ function popup(p){
 
  return `
  <b>メッシュ ${escapeHtml(p.mesh_id)}</b><br>
+ 人口: ${escapeHtml(p.POP_T)}人<br>
  最短所要時間: ${fmt(p.best_min_time)}分<br>
  最小乗換回数: ${fmt(p.best_transfer_min)}回<br>
  到達可能率: ${fmt(p.best_reachable_rate)}%<br>
@@ -930,7 +926,7 @@ function applyHatchPattern(){
 
    path.setAttribute(
     "fill",
-    "url(#" + PATTERN_ID + ")"
+    "url(#"+PATTERN_ID+")"
    );
 
    path.setAttribute(
@@ -964,7 +960,7 @@ function render(){
 
   layer.setStyle({
    color:"#666666",
-   weight:0.5,
+   weight:0.4,
    fillColor:colorFor(p,metric),
    fillOpacity:meshOpacity
   });
@@ -1097,7 +1093,6 @@ fetch("./data.json?t="+Date.now(),{
 
  });
 
- // レイヤーが追加されたときに斜線を再適用
  meshLayer.on("add",()=>{
 
   requestAnimationFrame(()=>{
@@ -1245,7 +1240,8 @@ fetch("./data.json?t="+Date.now(),{
  ).textContent=
 
   "評価日: "+d.metadata.date+
-  " ｜500mメッシュ: "+d.meshes.features.length+
+  " ｜125mメッシュ: "+d.meshes.features.length+
+  " ｜人口: "+Number(d.metadata.population||0).toLocaleString()+"人"+
   " ｜商業施設: "+d.commercial.features.length+
   " ｜富士急: "+d.metadata.fuji_trips+"便"+
   " ｜小田急: "+d.metadata.odakyu_trips+"便"+
