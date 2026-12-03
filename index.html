@@ -7,9 +7,7 @@
 <meta name="viewport"
 content="width=device-width,initial-scale=1">
 
-<title>
-御殿場市 大規模商業施設アクセシビリティマップ 125m版
-</title>
+<title>御殿場市 商業施設アクセシビリティ 125m</title>
 
 <link rel="stylesheet"
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -73,13 +71,9 @@ button{
  min-height:400px;
 }
 
-/* OSM白黒背景 */
-
 .osm-grayscale{
  filter:grayscale(100%);
 }
-
-/* 凡例 */
 
 .legend{
  background:white;
@@ -101,8 +95,6 @@ button{
  vertical-align:middle;
 }
 
-/* 道路接続不可 */
-
 .legend-pattern{
  display:inline-block;
  width:13px;
@@ -110,15 +102,13 @@ button{
  border:1px solid #777;
  margin-right:6px;
  vertical-align:middle;
-
- background:
-  repeating-linear-gradient(
-   135deg,
-   #ffffff 0px,
-   #ffffff 3px,
-   #222222 3px,
-   #222222 5px
-  );
+ background:repeating-linear-gradient(
+  135deg,
+  #ffffff 0px,
+  #ffffff 3px,
+  #222222 3px,
+  #222222 5px
+ );
 }
 
 #error{
@@ -168,21 +158,9 @@ button{
 }
 
 @media(max-width:700px){
-
- #map{
-  height:65vh;
- }
-
- #helpPanel{
-  left:3%;
-  width:94%;
- }
-
- .legend{
-  max-height:30vh;
-  font-size:11px;
- }
-
+ #map{height:65vh}
+ #helpPanel{left:3%;width:94%}
+ .legend{max-height:30vh;font-size:11px}
 }
 
 </style>
@@ -192,7 +170,6 @@ button{
 
 <header>
 御殿場市 大規模商業施設アクセシビリティマップ
-
 <small>
 125mメッシュ・人口1人以上｜
 富士急バス＋小田急ハイウェイバス＋JR御殿場線｜
@@ -202,9 +179,7 @@ button{
 
 <div class="toolbar">
 
-<label>
-表示指標
-
+<label>表示指標
 <select id="metric">
 <option value="best_min_time">最短所要時間</option>
 <option value="best_transfer_min">最小乗換回数</option>
@@ -213,9 +188,7 @@ button{
 </select>
 </label>
 
-<label>
-背景地図
-
+<label>背景地図
 <select id="base">
 <option value="osm">OpenStreetMap</option>
 <option value="osm_bw">OpenStreetMap（白黒）</option>
@@ -255,16 +228,10 @@ JR御殿場線
 
 <label>
 <b>メッシュ透過度</b>
-
-<input
- type="range"
- id="meshOpacity"
- min="0"
- max="100"
- value="30"
- step="5"
->
-
+<input type="range"
+id="meshOpacity"
+min="0" max="100"
+value="30" step="5">
 <span id="opacityValue">30%</span>
 </label>
 
@@ -274,12 +241,8 @@ JR御殿場線
 
 </div>
 
-<div id="info">
-データ読み込み中...
-</div>
-
+<div id="info">データ読み込み中...</div>
 <div id="error"></div>
-
 <div id="map"></div>
 
 <div id="helpOverlay"></div>
@@ -292,134 +255,68 @@ JR御殿場線
 
 <h2>分析条件・指標定義</h2>
 
-<h3>1. 分析概要</h3>
+<h3>分析概要</h3>
 
 <p>
-御殿場市の人口1人以上の125mメッシュ重心から、
-大規模商業施設8件へのアクセシビリティを評価する。
+人口1人以上の125mメッシュを対象に、
+大規模商業施設へのアクセシビリティを評価する。
 </p>
 
-<p>
-交通手段は徒歩、富士急バス、
-小田急ハイウェイバス、JR御殿場線とする。
-</p>
-
-<h3>2. 分析対象</h3>
-
-<p>
-125mメッシュの人口属性POP_Tが1人以上の地点を対象とする。
-人口0人及び人口NULLのメッシュは分析対象から除外する。
-人口NULLは人口0人と同義ではない。
-</p>
-
-<h3>3. 分析条件</h3>
+<h3>分析条件</h3>
 
 <table>
 <tr><th>項目</th><th>設定</th></tr>
 <tr><td>評価日</td><td>2026年10月14日</td></tr>
 <tr><td>徒歩速度</td><td>4km/h</td></tr>
-<tr><td>バス停・駅まで</td><td>10分</td></tr>
-<tr><td>降車地点から商業施設</td><td>10分</td></tr>
+<tr><td>停留所・駅への徒歩</td><td>10分</td></tr>
+<tr><td>施設への徒歩</td><td>10分</td></tr>
 <tr><td>直接徒歩</td><td>10分</td></tr>
 <tr><td>徒歩乗換</td><td>15分</td></tr>
 <tr><td>最低乗換時間</td><td>2分</td></tr>
 <tr><td>最大乗換回数</td><td>2回</td></tr>
-<tr><td>出発時間</td><td>9:00～16:45、15分間隔</td></tr>
+<tr><td>出発時間</td><td>9:00～16:45</td></tr>
+<tr><td>出発間隔</td><td>15分</td></tr>
 <tr><td>到着期限</td><td>18:00</td></tr>
 <tr><td>買物時間</td><td>90分</td></tr>
 <tr><td>帰宅期限</td><td>20:00</td></tr>
 <tr><td>最大片道所要時間</td><td>180分</td></tr>
 </table>
 
-<h3>4. 評価指標</h3>
+<h3>評価指標</h3>
 
 <ul>
-<li>
-<b>最短所要時間：</b>
-到達できた経路の最短所要時間。
-</li>
-
-<li>
-<b>最小乗換回数：</b>
-到達できた経路の最小乗換回数。
-</li>
-
-<li>
-<b>到達可能率：</b>
-32出発時刻のうち到達できた割合。
-</li>
-
-<li>
-<b>往復買物可能率：</b>
-90分滞在し20時までに帰宅できた割合。
-</li>
+<li>最短所要時間：32時刻中の最短所要時間</li>
+<li>最小乗換回数：到達できた経路の最小乗換回数</li>
+<li>到達可能率：32時刻中の片道到達可能割合</li>
+<li>往復買物可能率：90分滞在後、20時までに帰宅できる割合</li>
 </ul>
 
-<h3>5. 到達不可の判定</h3>
+<h3>到達不可の表示</h3>
 
 <p>
-片道到達可能率が0%の場合は、
-4種類の評価指標すべてを「到達不可」と表示する。
+片道到達可能率0%の場合、
+全指標を到達不可として表示する。
 </p>
 
 <p>
-片道到達可能率が1%以上で、
-往復買物可能率が0%の場合は、
-往復買物可能率を0%として表示する。
+片道到達可能で往復不可の場合は、
+往復買物可能率0%とする。
 </p>
 
 <p>
-徒歩圏内に停留所・商業施設がない場合も、
-「到達不可」に統合する。
+道路接続不可は斜線表示とする。
 </p>
 
-<p>
-道路接続不可は白地に黒い斜線で表示する。
-</p>
-
-<p>
-元の分析結果は変更せず、
-Webマップ上の表示だけを修正している。
-</p>
-
-<h3>6. メッシュ単位の評価</h3>
-
-<p>
-8施設の中から指標ごとに最も有利な値を採用する。
-指標によって対象施設が異なる場合がある。
-</p>
-
-<h3>7. バス路線網</h3>
-
-<p>
-Web表示用バス路線網には
-gotenba_bus_final.gpkg
-のみを使用する。
-</p>
-
-<p>
-路線形状は参考表示であり、
-GTFSによる経路探索とは別に扱う。
-</p>
-
-<h3>8. 背景地図</h3>
+<h3>注意事項</h3>
 
 <ul>
-<li>OpenStreetMap</li>
-<li>OpenStreetMap（白黒）</li>
-<li>国土地理院 淡色地図</li>
-<li>国土地理院 標準地図</li>
-</ul>
-
-<h3>9. 注意事項</h3>
-
-<ul>
-<li>JR御殿場線には推定時刻を含む。</li>
+<li>JR御殿場線は推定GTFSを含む。</li>
 <li>道路接続は最近傍道路ノード方式。</li>
-<li>商業施設の営業時間は考慮しない。</li>
-<li>往復判定は最速往路を基準とする暫定評価。</li>
-<li>到達可能率は確率予測ではない。</li>
-<li>人口NULLのメッシュは除外している。</li>
+<li>道路線分途中への仮想ノード追加は行っていない。</li>
+<li>商業施設営業時間は考慮しない。</li>
+<li>往復判定は最速往路を基準とする。</li>
+<li>バス路線網はgotenba_bus_final.gpkgを参考表示する。</li>
+<li>人口NULLのメッシュは除外する。</li>
 <li>一般化所要時間は使用しない。</li>
 <li>本結果は試験分析である。</li>
 </ul>
@@ -429,20 +326,15 @@ GTFSによる経路探索とは別に扱う。
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-
 "use strict";
 
 // ==========================================================
-// 1. 地図初期化
+// 地図初期化
 // ==========================================================
 
 const map=L.map("map",{
  preferCanvas:false
 }).setView([35.3,138.93],12);
-
-// ==========================================================
-// 2. レイヤー表示順序
-// ==========================================================
 
 [
  ["meshPane",410],
@@ -451,15 +343,12 @@ const map=L.map("map",{
  ["urbanPane",445],
  ["commercialPane",450]
 ].forEach(([name,z])=>{
-
  map.createPane(name);
-
  map.getPane(name).style.zIndex=z;
-
 });
 
 // ==========================================================
-// 3. 背景地図
+// 背景地図
 // ==========================================================
 
 const bases={
@@ -500,20 +389,15 @@ const bases={
 };
 
 let activeBase=bases.osm;
-
 activeBase.addTo(map);
 
 // ==========================================================
-// 4. SVGレンダラー
+// SVGレンダラー
 // ==========================================================
 
 const meshRenderer=L.svg({
  pane:"meshPane"
 });
-
-// ==========================================================
-// 5. 道路接続不可の斜線パターン
-// ==========================================================
 
 const SVG_NS="http://www.w3.org/2000/svg";
 
@@ -523,9 +407,7 @@ function ensureHatchPattern(){
 
  const svg=meshRenderer._container;
 
- if(!svg){
-  return false;
- }
+ if(!svg)return false;
 
  if(svg.querySelector("#"+PATTERN_ID)){
   return true;
@@ -534,68 +416,39 @@ function ensureHatchPattern(){
  let defs=svg.querySelector("defs");
 
  if(!defs){
-
-  defs=document.createElementNS(
-   SVG_NS,
-   "defs"
-  );
-
-  svg.insertBefore(
-   defs,
-   svg.firstChild
-  );
-
+  defs=document.createElementNS(SVG_NS,"defs");
+  svg.insertBefore(defs,svg.firstChild);
  }
 
  const pattern=document.createElementNS(
-  SVG_NS,
-  "pattern"
+  SVG_NS,"pattern"
  );
 
  pattern.setAttribute("id",PATTERN_ID);
-
- pattern.setAttribute(
-  "patternUnits",
-  "userSpaceOnUse"
- );
-
+ pattern.setAttribute("patternUnits","userSpaceOnUse");
  pattern.setAttribute("width","8");
-
  pattern.setAttribute("height","8");
+ pattern.setAttribute("patternTransform","rotate(45)");
 
- pattern.setAttribute(
-  "patternTransform",
-  "rotate(45)"
- );
+ const bg=document.createElementNS(SVG_NS,"rect");
+ bg.setAttribute("width","8");
+ bg.setAttribute("height","8");
+ bg.setAttribute("fill","#ffffff");
 
- const background=document.createElementNS(
-  SVG_NS,
-  "rect"
- );
-
- background.setAttribute("width","8");
- background.setAttribute("height","8");
- background.setAttribute("fill","#ffffff");
-
- const stripe=document.createElementNS(
-  SVG_NS,
-  "rect"
- );
-
+ const stripe=document.createElementNS(SVG_NS,"rect");
  stripe.setAttribute("width","3");
  stripe.setAttribute("height","8");
  stripe.setAttribute("fill","#222222");
 
- pattern.appendChild(background);
+ pattern.appendChild(bg);
  pattern.appendChild(stripe);
-
  defs.appendChild(pattern);
 
  return true;
 }
 
 // ==========================================================
-// 6. レイヤー
+// レイヤー
 // ==========================================================
 
 let meshLayer=L.geoJSON(null,{
@@ -604,19 +457,15 @@ let meshLayer=L.geoJSON(null,{
 });
 
 let commercialLayer=L.geoJSON(null);
-
 let busRouteLayer=L.geoJSON(null);
-
 let railRouteLayer=L.geoJSON(null);
-
 let urbanLayer=L.geoJSON(null);
 
 let data=null;
-
-let meshOpacity=0.70;
+let meshOpacity=.7;
 
 // ==========================================================
-// 7. 色設定
+// 色
 // ==========================================================
 
 const timeColors=[
@@ -646,18 +495,13 @@ const transferColors=[
 const UNREACHABLE_COLOR="#242424";
 
 // ==========================================================
-// 8. 到達不可判定
+// 判定
 // ==========================================================
 
 function isRoadDisconnected(p){
-
- return (
-  p.access_status==="道路接続不可"
- );
-
+ return p.access_status==="道路接続不可";
 }
 
-// 片道到達可能率を基準に統一
 function isOneWayUnreachable(p){
 
  if(
@@ -669,24 +513,15 @@ function isOneWayUnreachable(p){
 
  const raw=p.best_reachable_rate;
 
- if(
-  raw===null ||
-  raw===undefined ||
-  raw===""
- ){
+ if(raw===null||raw===undefined||raw===""){
   return true;
  }
 
  const rate=Number(raw);
 
- if(!Number.isFinite(rate)){
-  return true;
- }
-
- return rate<=0;
+ return !Number.isFinite(rate)||rate<=0;
 }
 
-// 指標ごとの到達不可
 function isUnreachable(p,k){
 
  if(isOneWayUnreachable(p)){
@@ -695,11 +530,7 @@ function isUnreachable(p,k){
 
  const raw=p[k];
 
- if(
-  raw===null ||
-  raw===undefined ||
-  raw===""
- ){
+ if(raw===null||raw===undefined||raw===""){
   return true;
  }
 
@@ -707,7 +538,7 @@ function isUnreachable(p,k){
 }
 
 // ==========================================================
-// 9. 色分け
+// 色分け
 // ==========================================================
 
 function colorFor(p,k){
@@ -723,22 +554,18 @@ function colorFor(p,k){
  const v=Number(p[k]);
 
  if(k==="best_min_time"){
-
   if(v<=15)return timeColors[0];
   if(v<=30)return timeColors[1];
   if(v<=45)return timeColors[2];
   if(v<=60)return timeColors[3];
   if(v<=90)return timeColors[4];
-
   return timeColors[5];
  }
 
  if(k==="best_transfer_min"){
-
   if(v===0)return transferColors[0];
   if(v===1)return transferColors[1];
   if(v===2)return transferColors[2];
-
   return transferColors[3];
  }
 
@@ -751,15 +578,15 @@ function colorFor(p,k){
 }
 
 // ==========================================================
-// 10. 表示関数
+// 表示関数
 // ==========================================================
 
 function fmt(v){
 
  if(
-  v===null ||
-  v===undefined ||
-  v==="" ||
+  v===null||
+  v===undefined||
+  v===""||
   !Number.isFinite(Number(v))
  ){
   return "到達不可";
@@ -783,51 +610,42 @@ function escapeHtml(v){
 }
 
 // ==========================================================
-// 11. メッシュポップアップ
+// ポップアップ
 // ==========================================================
 
 function popup(p){
 
  const disconnected=isRoadDisconnected(p);
-
  const unreachable=isOneWayUnreachable(p);
 
- const value=(key,unit)=>{
+ function value(key,unit){
 
   if(disconnected){
    return "道路接続不可";
   }
 
-  if(unreachable){
-   return "到達不可";
-  }
-
-  if(isUnreachable(p,key)){
+  if(unreachable||isUnreachable(p,key)){
    return "到達不可";
   }
 
   return fmt(p[key])+unit;
- };
+ }
 
  return `
  <b>メッシュ ${escapeHtml(p.mesh_id)}</b><br>
  人口: ${escapeHtml(p.POP_T)}人<br>
- 最短所要時間:
- ${value("best_min_time","分")}<br>
- 最小乗換回数:
- ${value("best_transfer_min","回")}<br>
- 到達可能率:
- ${value("best_reachable_rate","%")}<br>
- 往復買物可能率:
- ${value("best_roundtrip_rate","%")}<br>
- 接続状況:
- ${escapeHtml(p.access_status)}
+ 最短所要時間: ${value("best_min_time","分")}<br>
+ 最小乗換回数: ${value("best_transfer_min","回")}<br>
+ 到達可能率: ${value("best_reachable_rate","%")}<br>
+ 往復買物可能率: ${value("best_roundtrip_rate","%")}<br>
+ 道路連結成分: ${escapeHtml(p.component_id)}<br>
+ 道路接続距離: ${fmt(p.snap_m)}m<br>
+ 接続状況: ${escapeHtml(p.access_status)}
  `;
-
 }
 
 // ==========================================================
-// 12. 凡例
+// 凡例
 // ==========================================================
 
 const legend=L.control({
@@ -835,12 +653,7 @@ const legend=L.control({
 });
 
 legend.onAdd=function(){
-
- this.div=L.DomUtil.create(
-  "div",
-  "legend"
- );
-
+ this.div=L.DomUtil.create("div","legend");
  return this.div;
 };
 
@@ -848,9 +661,7 @@ legend.addTo(map);
 
 function updateLegend(){
 
- const metric=document.getElementById(
-  "metric"
- ).value;
+ const metric=document.getElementById("metric").value;
 
  let labels=[];
  let palette=[];
@@ -870,13 +681,7 @@ function updateLegend(){
 
  }else if(metric==="best_transfer_min"){
 
-  labels=[
-   "0回",
-   "1回",
-   "2回",
-   "3回以上"
-  ];
-
+  labels=["0回","1回","2回","3回以上"];
   palette=transferColors;
 
  }else if(metric==="best_reachable_rate"){
@@ -912,7 +717,6 @@ function updateLegend(){
    style="background:${palette[i]}"></span>
    ${label}<br>
   `;
-
  });
 
  html+=`
@@ -928,16 +732,12 @@ function updateLegend(){
 }
 
 // ==========================================================
-// 13. レイヤー切替
+// レイヤー切替
 // ==========================================================
 
 function toggleLayer(id,layer){
 
- const checked=document.getElementById(
-  id
- ).checked;
-
- if(checked){
+ if(document.getElementById(id).checked){
 
   if(!map.hasLayer(layer)){
    map.addLayer(layer);
@@ -951,7 +751,7 @@ function toggleLayer(id,layer){
 }
 
 // ==========================================================
-// 14. 斜線適用
+// 斜線適用
 // ==========================================================
 
 function applyHatchPattern(){
@@ -970,9 +770,7 @@ function applyHatchPattern(){
 
   const path=layer.getElement();
 
-  if(!path){
-   return;
-  }
+  if(!path)return;
 
   if(isRoadDisconnected(p)){
 
@@ -989,22 +787,17 @@ function applyHatchPattern(){
   }
 
  });
-
 }
 
 // ==========================================================
-// 15. メッシュ描画
+// 描画
 // ==========================================================
 
 function render(){
 
- if(!data){
-  return;
- }
+ if(!data)return;
 
- const metric=document.getElementById(
-  "metric"
- ).value;
+ const metric=document.getElementById("metric").value;
 
  meshLayer.eachLayer(layer=>{
 
@@ -1012,7 +805,7 @@ function render(){
 
   layer.setStyle({
    color:"#666666",
-   weight:0.4,
+   weight:.4,
    fillColor:colorFor(p,metric),
    fillOpacity:meshOpacity
   });
@@ -1027,7 +820,7 @@ function render(){
 }
 
 // ==========================================================
-// 16. 操作
+// 操作
 // ==========================================================
 
 document.getElementById("metric")
@@ -1051,9 +844,8 @@ document.getElementById("meshOpacity")
 
  meshOpacity=1-t/100;
 
- document.getElementById(
-  "opacityValue"
- ).textContent=t+"%";
+ document.getElementById("opacityValue")
+ .textContent=t+"%";
 
  render();
 
@@ -1073,29 +865,25 @@ document.getElementById("meshOpacity")
 });
 
 // ==========================================================
-// 17. 説明画面
+// 説明画面
 // ==========================================================
 
 function closeHelp(){
 
- document.getElementById(
-  "helpPanel"
- ).style.display="none";
+ document.getElementById("helpPanel")
+ .style.display="none";
 
- document.getElementById(
-  "helpOverlay"
- ).style.display="none";
+ document.getElementById("helpOverlay")
+ .style.display="none";
 }
 
 document.getElementById("openHelp").onclick=()=>{
 
- document.getElementById(
-  "helpPanel"
- ).style.display="block";
+ document.getElementById("helpPanel")
+ .style.display="block";
 
- document.getElementById(
-  "helpOverlay"
- ).style.display="block";
+ document.getElementById("helpOverlay")
+ .style.display="block";
 };
 
 document.getElementById("closeHelp").onclick=closeHelp;
@@ -1103,7 +891,7 @@ document.getElementById("closeHelp").onclick=closeHelp;
 document.getElementById("helpOverlay").onclick=closeHelp;
 
 // ==========================================================
-// 18. data.json読み込み
+// data.json読み込み
 // ==========================================================
 
 fetch("./data.json?t="+Date.now(),{
@@ -1113,50 +901,34 @@ fetch("./data.json?t="+Date.now(),{
 .then(r=>{
 
  if(!r.ok){
-  throw new Error(
-   "data.json HTTP "+r.status
-  );
+  throw new Error("data.json HTTP "+r.status);
  }
 
  return r.json();
+
 })
 
 .then(d=>{
 
  data=d;
 
- // --------------------------------------------------------
  // メッシュ
- // --------------------------------------------------------
-
  meshLayer=L.geoJSON(d.meshes,{
 
   pane:"meshPane",
-
   renderer:meshRenderer,
 
   onEachFeature:(f,l)=>{
-
-   l.bindPopup(
-    popup(f.properties||{})
-   );
-
+   l.bindPopup(popup(f.properties||{}));
   }
 
  });
 
  meshLayer.on("add",()=>{
-
-  requestAnimationFrame(()=>{
-   applyHatchPattern();
-  });
-
+  requestAnimationFrame(applyHatchPattern);
  });
 
- // --------------------------------------------------------
  // バス路線網
- // --------------------------------------------------------
-
  busRouteLayer=L.geoJSON(d.bus_routes,{
 
   pane:"busPane",
@@ -1164,29 +936,23 @@ fetch("./data.json?t="+Date.now(),{
   style:{
    color:"#1976d2",
    weight:3,
-   opacity:0.9
+   opacity:.9
   },
 
   onEachFeature:(f,l)=>{
 
    const p=f.properties||{};
 
-   const name=String(
-    p.route_name||"バス路線網"
+   l.bindTooltip(
+    String(p.route_name||"バス路線網"),
+    {sticky:true}
    );
-
-   l.bindTooltip(name,{
-    sticky:true
-   });
 
   }
 
  });
 
- // --------------------------------------------------------
  // JR御殿場線
- // --------------------------------------------------------
-
  railRouteLayer=L.geoJSON(d.rail_routes,{
 
   pane:"railPane",
@@ -1194,24 +960,19 @@ fetch("./data.json?t="+Date.now(),{
   style:{
    color:"#9c27b0",
    weight:4,
-   opacity:0.95
+   opacity:.95
   },
 
   onEachFeature:(f,l)=>{
-
    l.bindTooltip(
     "JR御殿場線",
     {sticky:true}
    );
-
   }
 
  });
 
- // --------------------------------------------------------
  // 都市計画区域
- // --------------------------------------------------------
-
  urbanLayer=L.geoJSON(d.urban_area,{
 
   pane:"urbanPane",
@@ -1219,26 +980,21 @@ fetch("./data.json?t="+Date.now(),{
   style:{
    color:"#444444",
    weight:4,
-   opacity:0.95,
+   opacity:.95,
    dashArray:"12,5,2,5",
    fill:false
   },
 
   onEachFeature:(f,l)=>{
-
    l.bindTooltip(
     "都市計画区域",
     {sticky:true}
    );
-
   }
 
  });
 
- // --------------------------------------------------------
  // 商業施設
- // --------------------------------------------------------
-
  commercialLayer=L.geoJSON(d.commercial,{
 
   pane:"commercialPane",
@@ -1270,55 +1026,43 @@ fetch("./data.json?t="+Date.now(),{
     direction:"top"
    });
 
-   l.bindPopup(
-    escapeHtml(name)
-   );
+   l.bindPopup(escapeHtml(name));
 
   }
 
  });
-
- // --------------------------------------------------------
- // 初期表示
- // --------------------------------------------------------
 
  toggleLayer("commercial",commercialLayer);
  toggleLayer("urbanArea",urbanLayer);
  toggleLayer("busRoutes",busRouteLayer);
  toggleLayer("railRoutes",railRouteLayer);
 
- document.getElementById(
-  "info"
- ).textContent=
-
+ document.getElementById("info").textContent=
   "評価日: "+d.metadata.date+
   " ｜125mメッシュ: "+d.meshes.features.length+
-  " ｜人口: "+Number(d.metadata.population||0).toLocaleString()+"人"+
+  " ｜人口: "+Number(d.metadata.population).toLocaleString()+"人"+
   " ｜商業施設: "+d.commercial.features.length+
   " ｜富士急: "+d.metadata.fuji_trips+"便"+
   " ｜小田急: "+d.metadata.odakyu_trips+"便"+
-  " ｜JR: "+d.metadata.rail_trips+"便"+
-  " ｜バス路線形状: "+d.metadata.bus_route_count+"件";
+  " ｜JR: "+d.metadata.rail_trips+"便";
 
  render();
 
  const bounds=meshLayer.getBounds();
 
  if(bounds.isValid()){
-  map.fitBounds(bounds.pad(0.08));
+  map.fitBounds(bounds.pad(.08));
  }
 
 })
 
 .catch(e=>{
 
- document.getElementById(
-  "error"
- ).style.display="block";
+ document.getElementById("error")
+ .style.display="block";
 
- document.getElementById(
-  "error"
- ).textContent=
+ document.getElementById("error")
+ .textContent=
   "地図データ読み込みエラー: "+e.message;
 
  console.error(e);
@@ -1327,16 +1071,10 @@ fetch("./data.json?t="+Date.now(),{
 
 updateLegend();
 
-// ズーム後に斜線パターンを再適用
 map.on("zoomend",()=>{
-
- requestAnimationFrame(()=>{
-  applyHatchPattern();
- });
-
+ requestAnimationFrame(applyHatchPattern);
 });
 
 </script>
-
 </body>
 </html>
