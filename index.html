@@ -164,7 +164,7 @@ button{
 <small>
 125mメッシュ・人口1人以上｜
 富士急バス＋小田急ハイウェイバス＋JR御殿場線｜
-許可停留所限定・試験分析 v11.17
+許可停留所限定・試験分析 v11.18
 </small>
 </header>
 
@@ -175,7 +175,8 @@ button{
 <option value="best_min_time">最短所要時間</option>
 <option value="best_transfer_min">最小乗換回数</option>
 <option value="best_reachable_rate">到達可能率</option>
-<option value="best_roundtrip_rate">往復買物可能率</option>
+<option value="best_roundtrip_rate">往復買物可能率（施設別最大）</option>
+<option value="any_roundtrip_rate">往復買物可能率（いずれかの施設）</option>
 </select>
 </label>
 
@@ -510,7 +511,8 @@ function popup(p){
  最短所要時間: ${value("best_min_time","分")}<br>
  最小乗換回数: ${value("best_transfer_min","回")}<br>
  到達可能率: ${value("best_reachable_rate","%")}<br>
- 往復買物可能率: ${value("best_roundtrip_rate","%")}<br>
+ 往復買物可能率（施設別最大）: ${value("best_roundtrip_rate","%")}<br>
+往復買物可能率（いずれかの施設）: ${value("any_roundtrip_rate","%")}<br>
  道路連結成分: ${escapeHtml(p.component_id)}<br>
  道路接続距離: ${fmt(p.snap_m)}m<br>
  接続状況: ${escapeHtml(p.access_status)}
